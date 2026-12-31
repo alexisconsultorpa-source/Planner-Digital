@@ -234,7 +234,7 @@
             </div>
         </div>
 
-        <!-- VISTA 2: ORGANIZACIÓN DEL MES (CUADRILLA TRADICIONAL DE 7 DÍAS) -->
+        <!-- VISTA 2: ORGANIZACIÓN DEL MES (SOLO CALENDARIO CLÁSICO) -->
         <div x-show="activeTab === 'overview'" class="space-y-5">
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4 card-print">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3">
@@ -249,10 +249,10 @@
                     </div>
                 </div>
 
-                <!-- Encabezado de 7 días de la semana -->
+                <!-- Encabezado y cuadrilla clásica de 7 días -->
                 <div class="overflow-x-auto">
-                    <div class="min-w-[630px] space-y-1">
-                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black uppercase text-slate-600 bg-slate-100 rounded-lg py-1.5">
+                    <div class="min-w-[520px] space-y-1">
+                        <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-black uppercase text-slate-600 bg-slate-100 rounded-lg py-1.5">
                             <div>Dom</div>
                             <div>Lun</div>
                             <div>Mar</div>
@@ -262,14 +262,13 @@
                             <div>Sáb</div>
                         </div>
 
-                        <!-- Cuadrilla mensual tradicional -->
                         <div class="grid grid-cols-7 gap-1 grid-print-calendar">
                             <template x-for="cell in getTraditionalMonthGridCells()" :key="cell.key">
                                 <template x-if="cell.isEmpty">
-                                    <div class="min-h-[74px] rounded-md bg-slate-50/70 border border-dashed border-slate-200"></div>
+                                    <div class="min-h-[68px] rounded-md bg-slate-50/70 border border-dashed border-slate-200"></div>
                                 </template>
                                 <template x-if="!cell.isEmpty">
-                                    <div class="min-h-[74px] rounded-md p-1 border flex flex-col justify-between text-[9px] leading-tight"
+                                    <div class="min-h-[68px] rounded-md p-1 border flex flex-col justify-between text-[8.5px] leading-tight"
                                          :class="{
                                              'bg-red-50/60 border-red-200': cell.isHoliday,
                                              'bg-amber-50/50 border-amber-200': cell.isWeekend && !cell.isHoliday,
@@ -278,62 +277,32 @@
                                          }"
                                          @click="if(isUnlocked) openScheduleModalFromCalendar(cell)">
                                         <div class="flex items-center justify-between gap-0.5">
-                                            <span class="font-black text-[10px] text-slate-800" x-text="cell.dayNum"></span>
+                                            <span class="font-black text-[9.5px] text-slate-800" x-text="cell.dayNum"></span>
                                             <div class="flex items-center gap-0.5">
                                                 <template x-if="cell.isHoliday">
-                                                    <span class="text-[7px] bg-red-600 text-white px-1 rounded font-bold">Fer</span>
+                                                    <span class="text-[6.5px] bg-red-600 text-white px-1 rounded font-bold">Fer</span>
                                                 </template>
                                                 <template x-if="cell.visits.length > 0">
-                                                    <span class="text-[7px] bg-[#00875A] text-white px-1 rounded font-bold" x-text="cell.visits.length"></span>
+                                                    <span class="text-[6.5px] bg-[#00875A] text-white px-1 rounded font-bold" x-text="cell.visits.length"></span>
                                                 </template>
                                             </div>
                                         </div>
 
                                         <div class="space-y-0.5 my-0.5 overflow-hidden">
                                             <template x-for="v in cell.visits" :key="v.id">
-                                                <div class="truncate bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-1 py-[1px] text-[8px] font-semibold"
+                                                <div class="truncate bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-1 py-[1px] text-[7.5px] font-semibold"
                                                      :title="v.stationName"
                                                      x-text="v.stationName"></div>
                                             </template>
                                         </div>
 
-                                        <div class="truncate text-[7.5px] text-slate-500 border-t border-slate-100 pt-[1px]"
+                                        <div class="truncate text-[7px] text-slate-500 border-t border-slate-100 pt-[1px]"
                                              :title="cell.comment || ''"
                                              x-text="cell.comment ? '💬 ' + cell.comment : ''"></div>
                                     </div>
                                 </template>
                             </template>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Cobertura compacta por estación -->
-                <div class="pt-2 border-t space-y-1.5">
-                    <h4 class="text-[11px] font-black uppercase text-slate-700 tracking-wide">Cobertura por Estación en el Mes</h4>
-                    <div class="overflow-x-auto border rounded-lg">
-                        <table class="w-full text-left border-collapse text-[10px]">
-                            <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
-                                <tr>
-                                    <th class="p-1.5 border-b">Estación</th>
-                                    <th class="p-1.5 border-b text-center w-16">Visitas</th>
-                                    <th class="p-1.5 border-b">Días</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-200">
-                                <template x-for="item in getMonthStationSummary()" :key="item.stationName">
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="p-1.5 font-semibold text-slate-800" x-text="item.stationName"></td>
-                                        <td class="p-1.5 text-center font-black text-[#00875A]" x-text="item.count"></td>
-                                        <td class="p-1.5 font-mono text-slate-600" x-text="item.dates.map(d => d.slice(-2)).join(', ')"></td>
-                                    </tr>
-                                </template>
-                                <template x-if="getMonthStationSummary().length === 0">
-                                    <tr>
-                                        <td colspan="3" class="p-3 text-center text-slate-400 italic">Sin visitas programadas en este mes.</td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
                     </div>
                 </div>
             </div>
@@ -884,7 +853,7 @@
                 getTraditionalMonthGridCells() {
                     let days = this.getMonthOverviewRows();
                     if (days.length === 0) return [];
-                    let firstDayDow = new Date(days[0].dateStr + 'T00:00:00').getDay(); // 0 = Dom
+                    let firstDayDow = new Date(days[0].dateStr + 'T00:00:00').getDay();
                     let cells = [];
                     for (let i = 0; i < firstDayDow; i++) {
                         cells.push({ key: 'pad-' + i, isEmpty: true });
