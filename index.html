@@ -97,16 +97,26 @@
     <!-- Contenedor Principal -->
     <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 print-container">
 
-        <!-- Banner de Perfil y Selector Navegable Anual (12 Meses) -->
+        <!-- Banner de Perfil y Selector Navegable Anual (2026 / 2027 + 12 Meses) -->
         <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between items-center gap-4">
             
             <div class="flex items-center space-x-3">
                 <div class="p-3 puma-red text-white rounded-xl font-bold text-center min-w-[70px]">
                     <span class="text-xs block uppercase">Mes</span>
-                    <span class="text-lg font-black uppercase" x-text="selectedMonthShortName">NOV</span>
+                    <span class="text-lg font-black uppercase" x-text="selectedMonthShortName">DIC</span>
                 </div>
                 <div>
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Planificación Anual <span x-text="selectedYear"></span></span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Planificación Anual</span>
+                        <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden no-print">
+                            <template x-for="yr in availableYears" :key="yr">
+                                <button @click="selectYear(yr)"
+                                        :class="selectedYear === yr ? 'bg-slate-900 text-white font-black' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 font-semibold'"
+                                        class="px-2.5 py-0.5 text-xs transition cursor-pointer"
+                                        x-text="yr"></button>
+                            </template>
+                        </div>
+                    </div>
                     <h2 class="text-xl font-black text-slate-800" x-text="'Plan de Visitas: ' + currentTrainer"></h2>
                     <p class="text-xs text-slate-500" x-text="'Agenda mensual - ' + selectedMonthLabel"></p>
                 </div>
@@ -119,12 +129,12 @@
                         <button @click="selectMonthByIdx(mIdx)" 
                                 :class="{
                                     'puma-red text-white shadow ring-2 ring-red-400 font-black': selectedMonthIdx === mIdx,
-                                    'bg-amber-100 text-amber-900 font-bold border border-amber-300': currentRealMonthIdx === mIdx && selectedMonthIdx !== mIdx,
-                                    'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold': selectedMonthIdx !== mIdx && currentRealMonthIdx !== mIdx
+                                    'bg-amber-100 text-amber-900 font-bold border border-amber-300': isCurrentRealMonth(mIdx) && selectedMonthIdx !== mIdx,
+                                    'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold': selectedMonthIdx !== mIdx && !isCurrentRealMonth(mIdx)
                                 }" 
                                 class="px-2 py-1 rounded-lg text-xs transition relative cursor-pointer">
                             <span x-text="cfg.short"></span>
-                            <template x-if="currentRealMonthIdx === mIdx">
+                            <template x-if="isCurrentRealMonth(mIdx)">
                                 <span class="text-[8px] block leading-none font-bold text-amber-800">Actual</span>
                             </template>
                         </button>
@@ -153,7 +163,7 @@
             <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-[#00875A] card-print">
                 <p class="text-xs font-bold text-slate-500 uppercase">Visitas Programadas</p>
                 <h3 class="text-2xl font-black text-[#00875A] mt-0.5" x-text="getTrainerVisits().length">0</h3>
-                <p class="text-xs text-slate-400 mt-1">En el mes activo (<span x-text="selectedMonthShortName"></span>)</p>
+                <p class="text-xs text-slate-400 mt-1">En el mes activo (<span x-text="selectedMonthShortName + ' ' + selectedYear"></span>)</p>
             </div>
         </div>
 
@@ -236,72 +246,70 @@
 
         <!-- VISTA 2: ORGANIZACIÓN DEL MES (SOLO CALENDARIO CLÁSICO CON ESTACIONES VISIBLES) -->
         <div x-show="activeTab === 'overview'" class="space-y-5">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4 card-print">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 sm:p-4 space-y-3 card-print">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b pb-3">
                     <div>
                         <h3 class="text-base font-black text-slate-800" x-text="'Organización del Mes — ' + selectedMonthLabel"></h3>
                         <p class="text-[11px] text-slate-500" x-text="'Capacitador: ' + currentTrainer + ' · Cuadrilla tradicional de 7 días'"></p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
                         <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">Visitas: <strong x-text="getTrainerVisits().length"></strong></span>
                         <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">Días activos: <strong x-text="getMonthOverviewRows().filter(r => r.visits.length > 0).length"></strong></span>
                         <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">Estaciones: <strong x-text="getMonthStationSummary().length"></strong></span>
                     </div>
                 </div>
 
-                <!-- Encabezado y cuadrilla clásica de 7 días -->
-                <div class="overflow-x-auto">
-                    <div class="min-w-[640px] space-y-1">
-                        <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-black uppercase text-slate-600 bg-slate-100 rounded-lg py-1.5">
-                            <div>Dom</div>
-                            <div>Lun</div>
-                            <div>Mar</div>
-                            <div>Mié</div>
-                            <div>Jue</div>
-                            <div>Vie</div>
-                            <div>Sáb</div>
-                        </div>
+                <!-- Encabezado y cuadrilla clásica de 7 días (sin recorte en móvil) -->
+                <div class="space-y-1">
+                    <div class="grid grid-cols-7 gap-0.5 sm:gap-1 text-center text-[8px] sm:text-[10px] font-black uppercase text-slate-600 bg-slate-100 rounded-lg py-1.5">
+                        <div>Dom</div>
+                        <div>Lun</div>
+                        <div>Mar</div>
+                        <div>Mié</div>
+                        <div>Jue</div>
+                        <div>Vie</div>
+                        <div>Sáb</div>
+                    </div>
 
-                        <div class="grid grid-cols-7 gap-1 grid-print-calendar items-stretch">
-                            <template x-for="cell in getTraditionalMonthGridCells()" :key="cell.key">
-                                <template x-if="cell.isEmpty">
-                                    <div class="min-h-[76px] rounded-md bg-slate-50/70 border border-dashed border-slate-200"></div>
-                                </template>
-                                <template x-if="!cell.isEmpty">
-                                    <div class="min-h-[76px] rounded-md p-1 border flex flex-col justify-between text-[8px] leading-tight break-words"
-                                         :class="{
-                                             'bg-red-50/60 border-red-200': cell.isHoliday,
-                                             'bg-amber-50/50 border-amber-200': cell.isWeekend && !cell.isHoliday,
-                                             'bg-white border-slate-200': !cell.isWeekend && !cell.isHoliday,
-                                             'cursor-pointer hover:border-red-400': isUnlocked
-                                         }"
-                                         @click="if(isUnlocked) openScheduleModalFromCalendar(cell)">
-                                        <div class="flex items-center justify-between gap-0.5 mb-0.5">
-                                            <span class="font-black text-[9.5px] text-slate-800" x-text="cell.dayNum"></span>
-                                            <div class="flex items-center gap-0.5">
-                                                <template x-if="cell.isHoliday">
-                                                    <span class="text-[6.5px] bg-red-600 text-white px-1 rounded font-bold">Fer</span>
-                                                </template>
-                                                <template x-if="cell.visits.length > 0">
-                                                    <span class="text-[6.5px] bg-[#00875A] text-white px-1 rounded font-bold" x-text="cell.visits.length"></span>
-                                                </template>
-                                            </div>
-                                        </div>
-
-                                        <div class="space-y-0.5 flex-1">
-                                            <template x-for="v in cell.visits" :key="v.id">
-                                                <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-1 py-[1px] text-[7.5px] font-semibold leading-snug"
-                                                     x-text="v.stationName"></div>
+                    <div class="grid grid-cols-7 gap-0.5 sm:gap-1 grid-print-calendar items-stretch">
+                        <template x-for="cell in getTraditionalMonthGridCells()" :key="cell.key">
+                            <template x-if="cell.isEmpty">
+                                <div class="min-h-[68px] sm:min-h-[82px] rounded bg-slate-50/70 border border-dashed border-slate-200"></div>
+                            </template>
+                            <template x-if="!cell.isEmpty">
+                                <div class="min-h-[68px] sm:min-h-[82px] rounded p-0.5 sm:p-1 border flex flex-col justify-between text-[7px] sm:text-[8.5px] leading-tight break-words"
+                                     :class="{
+                                         'bg-red-50/60 border-red-200': cell.isHoliday,
+                                         'bg-amber-50/50 border-amber-200': cell.isWeekend && !cell.isHoliday,
+                                         'bg-white border-slate-200': !cell.isWeekend && !cell.isHoliday,
+                                         'cursor-pointer hover:border-red-400': isUnlocked
+                                     }"
+                                     @click="if(isUnlocked) openScheduleModalFromCalendar(cell)">
+                                    <div class="flex items-center justify-between gap-0.5 mb-0.5">
+                                        <span class="font-black text-[8.5px] sm:text-[10px] text-slate-800" x-text="cell.dayNum"></span>
+                                        <div class="flex items-center gap-0.5">
+                                            <template x-if="cell.isHoliday">
+                                                <span class="text-[6px] sm:text-[7px] bg-red-600 text-white px-0.5 sm:px-1 rounded font-bold">Fer</span>
+                                            </template>
+                                            <template x-if="cell.visits.length > 0">
+                                                <span class="text-[6px] sm:text-[7px] bg-[#00875A] text-white px-0.5 sm:px-1 rounded font-bold" x-text="cell.visits.length"></span>
                                             </template>
                                         </div>
-
-                                        <div class="text-[7px] text-slate-500 border-t border-slate-100 pt-[1px] mt-0.5 leading-snug"
-                                             x-show="cell.comment"
-                                             x-text="'💬 ' + cell.comment"></div>
                                     </div>
-                                </template>
+
+                                    <div class="space-y-0.5 flex-1">
+                                        <template x-for="v in cell.visits" :key="v.id">
+                                            <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-0.5 sm:px-1 py-[1px] text-[6.5px] sm:text-[7.5px] font-semibold leading-tight"
+                                                 x-text="v.stationName"></div>
+                                        </template>
+                                    </div>
+
+                                    <div class="text-[6px] sm:text-[7px] text-slate-500 border-t border-slate-100 pt-[1px] mt-0.5 leading-tight"
+                                         x-show="cell.comment"
+                                         x-text="'💬 ' + cell.comment"></div>
+                                </div>
                             </template>
-                        </div>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -396,7 +404,7 @@
         </div>
     </div>
 
-    <!-- MODAL DE SELECCIÓN DE DÍA PARA PROGRAMAR O REPROGRAMAR (CON NAVEGACIÓN DE MESES) -->
+    <!-- MODAL DE SELECCIÓN DE DÍA PARA PROGRAMAR O REPROGRAMAR (CON NAVEGACIÓN DE MESES Y AÑOS) -->
     <div x-show="showCalendarModal && isUnlocked" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print" x-cloak>
         <div class="bg-white rounded-2xl p-6 max-w-xl w-full space-y-4 shadow-2xl">
             <div class="flex justify-between items-center border-b pb-3">
@@ -407,10 +415,17 @@
                 <button @click="showCalendarModal = false" class="text-slate-400 font-bold text-lg">✕</button>
             </div>
 
-            <!-- Navegador de Meses dentro del Modal -->
-            <div class="flex justify-between items-center bg-slate-100 p-2 rounded-xl text-xs font-bold">
+            <!-- Navegador de Meses y Año dentro del Modal -->
+            <div class="flex justify-between items-center bg-slate-100 p-2 rounded-xl text-xs font-bold gap-2">
                 <button @click="navigatePickerMonth(-1)" class="px-2.5 py-1 bg-white rounded shadow hover:bg-slate-200 cursor-pointer">◀ Mes Ant.</button>
-                <span class="text-slate-800" x-text="pickerMonthLabel"></span>
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-800" x-text="pickerMonthLabel"></span>
+                    <select x-model.number="pickerYear" class="bg-white border rounded px-1.5 py-0.5 text-xs">
+                        <template x-for="yr in availableYears" :key="yr">
+                            <option :value="yr" x-text="yr"></option>
+                        </template>
+                    </select>
+                </div>
                 <button @click="navigatePickerMonth(1)" class="px-2.5 py-1 bg-white rounded shadow hover:bg-slate-200 cursor-pointer">Sig. Mes ▶</button>
             </div>
 
@@ -458,7 +473,15 @@
                 <button @click="showAutoModal = false" class="text-slate-400 font-bold text-lg">✕</button>
             </div>
             <div class="space-y-2">
-                <label class="text-xs font-bold text-slate-700">Seleccione los meses a programar (máximo 2):</label>
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-bold text-slate-700">Año a programar:</label>
+                    <select x-model.number="autoYear" class="border rounded-lg px-2 py-1 text-xs bg-white font-bold">
+                        <template x-for="yr in availableYears" :key="yr">
+                            <option :value="yr" x-text="yr"></option>
+                        </template>
+                    </select>
+                </div>
+                <label class="text-xs font-bold text-slate-700 block pt-1">Seleccione los meses a programar (máximo 2):</label>
                 <div class="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto p-1">
                     <template x-for="(cfg, mIdx) in allMonthsConfig" :key="mIdx">
                         <label class="flex items-center space-x-2 p-2 rounded-lg border cursor-pointer hover:bg-slate-50 transition text-xs"
@@ -507,6 +530,10 @@
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         function pumaPlanner() {
+            const now = new Date();
+            const realYear = now.getFullYear();
+            const realMonth = now.getMonth();
+
             return {
                 activeTab: 'calendar',
                 currentTrainer: 'Alexis León',
@@ -533,10 +560,14 @@
                 modalDateLabel: '',
                 modalSelectedStationIds: [],
 
-                selectedYear: new Date().getFullYear(),
-                selectedMonthIdx: new Date().getMonth(),
-                currentRealMonthIdx: new Date().getMonth(),
-                pickerMonthIdx: new Date().getMonth(),
+                availableYears: [2026, 2027],
+                selectedYear: availableYearsCheck(realYear),
+                autoYear: availableYearsCheck(realYear),
+                pickerYear: availableYearsCheck(realYear),
+                selectedMonthIdx: realMonth,
+                currentRealYear: realYear,
+                currentRealMonthIdx: realMonth,
+                pickerMonthIdx: realMonth,
                 selectedAutoMonthsIdx: [],
 
                 allMonthsConfig: [
@@ -571,6 +602,17 @@
                 visits: {},
                 dayNotes: {},
 
+                isCurrentRealMonth(mIdx) {
+                    return this.selectedYear === this.currentRealYear && this.currentRealMonthIdx === mIdx;
+                },
+
+                selectYear(yr) {
+                    this.selectedYear = yr;
+                    this.pickerYear = yr;
+                    this.autoYear = yr;
+                    this.adjustLeapYear();
+                },
+
                 selectMonthByIdx(idx) {
                     this.selectedMonthIdx = idx;
                 },
@@ -581,7 +623,15 @@
                 get currentMonthPrefix() { return `${this.selectedYear}-${this.currentMonthConfig.monthNum}`; },
                 get pickerMonthLabel() { 
                     let cfg = this.allMonthsConfig[this.pickerMonthIdx];
-                    return `${cfg.label} ${this.selectedYear}`; 
+                    return `${cfg.label} ${this.pickerYear}`; 
+                },
+
+                getHolidaysForYear(year) {
+                    return [
+                        `${year}-01-01`, `${year}-01-09`, `${year}-05-01`,
+                        `${year}-11-03`, `${year}-11-04`, `${year}-11-05`,
+                        `${year}-11-10`, `${year}-11-28`, `${year}-12-08`, `${year}-12-25`
+                    ];
                 },
 
                 toggleAuth() {
@@ -823,7 +873,7 @@
                     let prefix = this.currentMonthPrefix;
                     let list = [];
                     let weekdays = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
-                    let holidays = [`${this.selectedYear}-11-03`, `${this.selectedYear}-11-04`, `${this.selectedYear}-11-28`, `${this.selectedYear}-12-08`, `${this.selectedYear}-12-25`];
+                    let holidays = this.getHolidaysForYear(this.selectedYear);
 
                     for (let i = 1; i <= cfg.days; i++) {
                         let dayNumStr = i < 10 ? '0' + i : '' + i;
@@ -879,12 +929,14 @@
 
                 getPickerCalendarDays() {
                     let cfg = this.allMonthsConfig[this.pickerMonthIdx];
-                    let prefix = `${this.selectedYear}-${cfg.monthNum}`;
+                    let isLeap = (this.pickerYear % 4 === 0 && this.pickerYear % 100 !== 0) || (this.pickerYear % 400 === 0);
+                    let daysInMonth = this.pickerMonthIdx === 1 ? (isLeap ? 29 : 28) : cfg.days;
+                    let prefix = `${this.pickerYear}-${cfg.monthNum}`;
                     let list = [];
                     let weekdays = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
-                    let holidays = [`${this.selectedYear}-11-03`, `${this.selectedYear}-11-04`, `${this.selectedYear}-11-28`, `${this.selectedYear}-12-08`, `${this.selectedYear}-12-25`];
+                    let holidays = this.getHolidaysForYear(this.pickerYear);
 
-                    for (let i = 1; i <= cfg.days; i++) {
+                    for (let i = 1; i <= daysInMonth; i++) {
                         let dayNumStr = i < 10 ? '0' + i : '' + i;
                         let dateStr = `${prefix}-${dayNumStr}`;
                         let d = new Date(dateStr + 'T00:00:00');
@@ -902,7 +954,19 @@
 
                 navigatePickerMonth(step) {
                     let newIdx = this.pickerMonthIdx + step;
-                    if (newIdx >= 0 && newIdx < 12) {
+                    if (newIdx < 0) {
+                        let prevYearIdx = this.availableYears.indexOf(this.pickerYear) - 1;
+                        if (prevYearIdx >= 0) {
+                            this.pickerYear = this.availableYears[prevYearIdx];
+                            this.pickerMonthIdx = 11;
+                        }
+                    } else if (newIdx > 11) {
+                        let nextYearIdx = this.availableYears.indexOf(this.pickerYear) + 1;
+                        if (nextYearIdx < this.availableYears.length) {
+                            this.pickerYear = this.availableYears[nextYearIdx];
+                            this.pickerMonthIdx = 0;
+                        }
+                    } else {
                         this.pickerMonthIdx = newIdx;
                     }
                 },
@@ -928,6 +992,7 @@
                     if (!this.isUnlocked) return;
                     this.activeStationToSchedule = st;
                     this.calendarMode = 'schedule';
+                    this.pickerYear = this.selectedYear;
                     this.pickerMonthIdx = this.selectedMonthIdx;
                     this.showCalendarModal = true;
                 },
@@ -936,6 +1001,7 @@
                     if (!this.isUnlocked) return;
                     this.activeVisitToReprogram = visit;
                     this.calendarMode = 'reprogram';
+                    this.pickerYear = this.selectedYear;
                     this.pickerMonthIdx = this.selectedMonthIdx;
                     this.showCalendarModal = true;
                 },
@@ -972,7 +1038,12 @@
                     this.showModal = false;
                 },
 
-                openAutoGeneratorModal() { if(this.isUnlocked) this.showAutoModal = true; },
+                openAutoGeneratorModal() { 
+                    if(this.isUnlocked) {
+                        this.autoYear = this.selectedYear;
+                        this.showAutoModal = true; 
+                    }
+                },
                 
                 toggleAutoMonthIdx(mIdx) {
                     let idx = this.selectedAutoMonthsIdx.indexOf(mIdx);
@@ -986,14 +1057,16 @@
                 async executeAutomaticSchedule() {
                     if (!this.isUnlocked) return;
                     let trainerStations = this.stations.filter(s => s.trainer === this.currentTrainer);
-                    let holidays = [`${this.selectedYear}-11-03`, `${this.selectedYear}-11-04`, `${this.selectedYear}-11-28`, `${this.selectedYear}-12-08`, `${this.selectedYear}-12-25`];
+                    let holidays = this.getHolidaysForYear(this.autoYear);
+                    let isLeap = (this.autoYear % 4 === 0 && this.autoYear % 100 !== 0) || (this.autoYear % 400 === 0);
                     let stationIndex = 0;
                     let rowsToInsert = [];
 
                     for (let mIdx of this.selectedAutoMonthsIdx) {
                         let cfg = this.allMonthsConfig[mIdx];
-                        let prefix = `${this.selectedYear}-${cfg.monthNum}`;
-                        for (let i = 1; i <= cfg.days; i++) {
+                        let daysInMonth = mIdx === 1 ? (isLeap ? 29 : 28) : cfg.days;
+                        let prefix = `${this.autoYear}-${cfg.monthNum}`;
+                        for (let i = 1; i <= daysInMonth; i++) {
                             let dateStr = `${prefix}-${i < 10 ? '0' + i : i}`;
                             let d = new Date(dateStr + 'T00:00:00');
                             let dow = d.getDay();
@@ -1048,6 +1121,10 @@
 
                 exportMonthPDF() { window.print(); }
             };
+        }
+
+        function availableYearsCheck(year) {
+            return [2026, 2027].includes(year) ? year : 2026;
         }
     </script>
 </body>
