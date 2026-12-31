@@ -234,7 +234,7 @@
             </div>
         </div>
 
-        <!-- VISTA 2: ORGANIZACIÓN DEL MES (SOLO CALENDARIO CLÁSICO) -->
+        <!-- VISTA 2: ORGANIZACIÓN DEL MES (SOLO CALENDARIO CLÁSICO CON ESTACIONES VISIBLES) -->
         <div x-show="activeTab === 'overview'" class="space-y-5">
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4 card-print">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3">
@@ -251,7 +251,7 @@
 
                 <!-- Encabezado y cuadrilla clásica de 7 días -->
                 <div class="overflow-x-auto">
-                    <div class="min-w-[520px] space-y-1">
+                    <div class="min-w-[640px] space-y-1">
                         <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-black uppercase text-slate-600 bg-slate-100 rounded-lg py-1.5">
                             <div>Dom</div>
                             <div>Lun</div>
@@ -262,13 +262,13 @@
                             <div>Sáb</div>
                         </div>
 
-                        <div class="grid grid-cols-7 gap-1 grid-print-calendar">
+                        <div class="grid grid-cols-7 gap-1 grid-print-calendar items-stretch">
                             <template x-for="cell in getTraditionalMonthGridCells()" :key="cell.key">
                                 <template x-if="cell.isEmpty">
-                                    <div class="min-h-[68px] rounded-md bg-slate-50/70 border border-dashed border-slate-200"></div>
+                                    <div class="min-h-[76px] rounded-md bg-slate-50/70 border border-dashed border-slate-200"></div>
                                 </template>
                                 <template x-if="!cell.isEmpty">
-                                    <div class="min-h-[68px] rounded-md p-1 border flex flex-col justify-between text-[8.5px] leading-tight"
+                                    <div class="min-h-[76px] rounded-md p-1 border flex flex-col justify-between text-[8px] leading-tight break-words"
                                          :class="{
                                              'bg-red-50/60 border-red-200': cell.isHoliday,
                                              'bg-amber-50/50 border-amber-200': cell.isWeekend && !cell.isHoliday,
@@ -276,7 +276,7 @@
                                              'cursor-pointer hover:border-red-400': isUnlocked
                                          }"
                                          @click="if(isUnlocked) openScheduleModalFromCalendar(cell)">
-                                        <div class="flex items-center justify-between gap-0.5">
+                                        <div class="flex items-center justify-between gap-0.5 mb-0.5">
                                             <span class="font-black text-[9.5px] text-slate-800" x-text="cell.dayNum"></span>
                                             <div class="flex items-center gap-0.5">
                                                 <template x-if="cell.isHoliday">
@@ -288,17 +288,16 @@
                                             </div>
                                         </div>
 
-                                        <div class="space-y-0.5 my-0.5 overflow-hidden">
+                                        <div class="space-y-0.5 flex-1">
                                             <template x-for="v in cell.visits" :key="v.id">
-                                                <div class="truncate bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-1 py-[1px] text-[7.5px] font-semibold"
-                                                     :title="v.stationName"
+                                                <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-1 py-[1px] text-[7.5px] font-semibold leading-snug"
                                                      x-text="v.stationName"></div>
                                             </template>
                                         </div>
 
-                                        <div class="truncate text-[7px] text-slate-500 border-t border-slate-100 pt-[1px]"
-                                             :title="cell.comment || ''"
-                                             x-text="cell.comment ? '💬 ' + cell.comment : ''"></div>
+                                        <div class="text-[7px] text-slate-500 border-t border-slate-100 pt-[1px] mt-0.5 leading-snug"
+                                             x-show="cell.comment"
+                                             x-text="'💬 ' + cell.comment"></div>
                                     </div>
                                 </template>
                             </template>
