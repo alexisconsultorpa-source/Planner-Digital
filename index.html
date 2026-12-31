@@ -64,36 +64,72 @@
 </head>
 <body class="bg-slate-100 min-h-screen font-sans" x-data="pumaPlanner()">
 
-    <!-- Header Institucional y Control de Acceso -->
-    <header class="puma-red text-white shadow-md no-print">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+    <!-- Header Institucional Compacto con Menú de 3 Líneas -->
+    <header class="puma-red text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             
-            <div class="flex items-center space-x-3">
-                <img src="./Planner.jpg" alt="Puma Planner" class="w-14 h-14 rounded-xl object-cover shadow ring-2 ring-white/40 shrink-0">
-                <div>
-                    <h1 class="text-xl font-black tracking-wide leading-none">PLANIFICADOR OPERATIVO DE CAPACITACIONES</h1>
-                    <p class="text-xs opacity-90 mt-1">Control de Rutas, Estaciones y Calendario Interactivo Anual</p>
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="./Planner.jpg" alt="Puma Planner" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow ring-2 ring-white/40 shrink-0">
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-black tracking-wide leading-tight truncate">PLANIFICADOR OPERATIVO</h1>
+                    <p class="text-[11px] opacity-90 truncate">
+                        <span x-text="currentTrainer"></span> ·
+                        <span :class="isUnlocked ? 'text-emerald-200 font-bold' : 'text-amber-100'" x-text="isUnlocked ? 'Edición' : 'Lectura'"></span>
+                    </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <div class="bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl flex items-center space-x-2 border border-white/20 text-xs">
-                    <span x-text="isUnlocked ? '🔓 Modo Edición (Capacitador)' : '🔒 Modo Solo Lectura (Público)'" :class="isUnlocked ? 'text-emerald-300 font-bold' : 'text-amber-200'"></span>
-                    <button @click="toggleAuth()" class="bg-white text-slate-900 px-2.5 py-1 rounded font-bold text-[11px] shadow hover:bg-slate-100 transition cursor-pointer" x-text="isUnlocked ? 'Bloquear' : '🔑 Acceso Capacitador'"></button>
-                </div>
+            <!-- Botón Menú Hamburguesa (3 líneas) -->
+            <div class="relative shrink-0" @click.outside="menuOpen = false">
+                <button type="button"
+                        @click="menuOpen = !menuOpen"
+                        aria-label="Abrir menú"
+                        class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 flex flex-col items-center justify-center gap-1.5 transition cursor-pointer">
+                    <span class="w-5 h-0.5 bg-white rounded-full"></span>
+                    <span class="w-5 h-0.5 bg-white rounded-full"></span>
+                    <span class="w-5 h-0.5 bg-white rounded-full"></span>
+                </button>
 
-                <div class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl flex items-center space-x-3 border border-white/20">
-                    <div class="w-8 h-8 rounded-full bg-white text-[#E30613] font-black flex items-center justify-center text-xs shadow">
-                        <span x-text="trainerInitials">AL</span>
-                    </div>
-                    <div>
-                        <div class="flex items-center space-x-2">
-                            <span class="text-[10px] uppercase text-red-200 font-bold">Capacitador:</span>
-                            <select x-model="currentTrainer" @change="loadDayNotesFromSupabase()" class="bg-white text-slate-900 text-xs font-bold rounded px-1 py-0.5 outline-none cursor-pointer">
+                <!-- Panel Desplegable -->
+                <div x-show="menuOpen"
+                     x-cloak
+                     x-transition
+                     class="absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-4 z-50">
+                    
+                    <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+                        <div class="w-9 h-9 rounded-full puma-red text-white font-black flex items-center justify-center text-xs shrink-0">
+                            <span x-text="trainerInitials">AL</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <label class="text-[10px] uppercase text-slate-400 font-bold block">Capacitador activo</label>
+                            <select x-model="currentTrainer" @change="loadDayNotesFromSupabase(); menuOpen = false" class="w-full mt-0.5 bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold rounded-lg px-2 py-1.5 outline-none focus:border-red-600">
                                 <option value="Alexis León">Alexis León</option>
                                 <option value="Gabriel Vergara">Gabriel Vergara</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-slate-600">Estado:</span>
+                            <span :class="isUnlocked ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'" x-text="isUnlocked ? '🔓 Edición activa' : '🔒 Solo lectura'"></span>
+                        </div>
+                        <button type="button"
+                                @click="menuOpen = false; toggleAuth()"
+                                class="w-full py-2 px-3 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer"
+                                :class="isUnlocked ? 'bg-slate-800 text-white hover:bg-slate-900' : 'puma-red text-white hover:opacity-95'"
+                                x-text="isUnlocked ? 'Bloquear edición' : '🔑 Acceso Capacitador'"></button>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 space-y-1.5 text-xs font-bold">
+                        <button type="button" @click="activeTab = 'calendar'; menuOpen = false" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer">📅 Calendario del Mes</button>
+                        <button type="button" @click="activeTab = 'overview'; menuOpen = false" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer">📋 Organización del Mes</button>
+                        <button type="button" @click="activeTab = 'directory'; menuOpen = false" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer">🏢 Directorio y Generador</button>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] font-bold">
+                        <button type="button" @click="menuOpen = false; exportToGoogleCalendarICS()" class="bg-blue-600 text-white py-2 px-2 rounded-lg hover:bg-blue-700 transition cursor-pointer">📅 GCal (.ics)</button>
+                        <button type="button" @click="menuOpen = false; exportMonthPDF()" class="puma-green text-white py-2 px-2 rounded-lg hover:opacity-95 transition cursor-pointer">📄 PDF (1 pág)</button>
                     </div>
                 </div>
             </div>
@@ -585,6 +621,7 @@
             const realMonth = now.getMonth();
 
             return {
+                menuOpen: false,
                 activeTab: 'calendar',
                 currentTrainer: 'Alexis León',
                 searchQuery: '',
