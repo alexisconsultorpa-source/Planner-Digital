@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Planificador Puma Energy - Capacitaciones y Visitas</title>
+    <meta name="theme-color" content="#E30613">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Puma Planner">
+    <!-- Favicon e Ícono de Acceso Directo (Planner.jpg) -->
+    <link rel="icon" type="image/jpeg" href="./Planner.jpg">
+    <link rel="shortcut icon" type="image/jpeg" href="./Planner.jpg">
+    <link rel="apple-touch-icon" href="./Planner.jpg">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Planificador%20Puma%20Energy%22%2C%22short_name%22%3A%22Puma%20Planner%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23E30613%22%2C%22theme_color%22%3A%22%23E30613%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22.%2FPlanner.jpg%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fjpeg%22%7D%5D%7D">
     <!-- Tailwind CSS -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Alpine.js -->
@@ -60,9 +69,7 @@
         <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
             
             <div class="flex items-center space-x-3">
-                <div class="bg-white text-[#E30613] font-black px-3 py-1.5 rounded-md text-xl tracking-tighter shadow">
-                    PUMA
-                </div>
+                <img src="./Planner.jpg" alt="Puma Planner" class="w-14 h-14 rounded-xl object-cover shadow ring-2 ring-white/40 shrink-0">
                 <div>
                     <h1 class="text-xl font-black tracking-wide leading-none">PLANIFICADOR OPERATIVO DE CAPACITACIONES</h1>
                     <p class="text-xs opacity-90 mt-1">Control de Rutas, Estaciones y Calendario Interactivo Anual</p>
