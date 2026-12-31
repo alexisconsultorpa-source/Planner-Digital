@@ -234,123 +234,102 @@
             </div>
         </div>
 
-        <!-- VISTA 2: ORGANIZACIÓN / RESUMEN DEL MES -->
-        <div x-show="activeTab === 'overview'" class="space-y-6">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-5 card-print">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-4">
+        <!-- VISTA 2: ORGANIZACIÓN DEL MES (CUADRILLA TRADICIONAL DE 7 DÍAS) -->
+        <div x-show="activeTab === 'overview'" class="space-y-5">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4 card-print">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3">
                     <div>
-                        <h3 class="text-lg font-black text-slate-800" x-text="'Organización del Mes — ' + selectedMonthLabel"></h3>
-                        <p class="text-xs text-slate-500" x-text="'Capacitador: ' + currentTrainer + ' · Vista consolidada de agenda, cobertura y notas'"></p>
+                        <h3 class="text-base font-black text-slate-800" x-text="'Organización del Mes — ' + selectedMonthLabel"></h3>
+                        <p class="text-[11px] text-slate-500" x-text="'Capacitador: ' + currentTrainer + ' · Cuadrilla tradicional de 7 días'"></p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 no-print">
-                        <input type="text" x-model="overviewFilter" placeholder="Filtrar estación o nota..." class="border rounded-lg px-3 py-1.5 text-xs w-56 outline-none focus:border-red-600">
-                        <label class="flex items-center space-x-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
-                            <input type="checkbox" x-model="onlyActiveDaysInOverview" class="rounded text-red-600">
-                            <span>Solo días con visitas o notas</span>
-                        </label>
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">Visitas: <strong x-text="getTrainerVisits().length"></strong></span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">Días activos: <strong x-text="getMonthOverviewRows().filter(r => r.visits.length > 0).length"></strong></span>
+                        <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">Estaciones: <strong x-text="getMonthStationSummary().length"></strong></span>
                     </div>
                 </div>
 
-                <!-- Mini KPIs del Mes -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-slate-400">Total Visitas</p>
-                        <p class="text-xl font-black text-slate-800 mt-0.5" x-text="getTrainerVisits().length"></p>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-emerald-700">Días con Visitas</p>
-                        <p class="text-xl font-black text-emerald-800 mt-0.5" x-text="getMonthOverviewRows().filter(r => r.visits.length > 0).length"></p>
-                    </div>
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-amber-700">Días con Notas</p>
-                        <p class="text-xl font-black text-amber-800 mt-0.5" x-text="getMonthOverviewRows().filter(r => r.comment && r.comment.trim() !== '').length"></p>
-                    </div>
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-blue-700">Estaciones Cubiertas</p>
-                        <p class="text-xl font-black text-blue-800 mt-0.5" x-text="getMonthStationSummary().length"></p>
-                    </div>
-                </div>
+                <!-- Encabezado de 7 días de la semana -->
+                <div class="overflow-x-auto">
+                    <div class="min-w-[630px] space-y-1">
+                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black uppercase text-slate-600 bg-slate-100 rounded-lg py-1.5">
+                            <div>Dom</div>
+                            <div>Lun</div>
+                            <div>Mar</div>
+                            <div>Mié</div>
+                            <div>Jue</div>
+                            <div>Vie</div>
+                            <div>Sáb</div>
+                        </div>
 
-                <!-- Agenda Cronológica Detallada -->
-                <div class="overflow-x-auto border rounded-xl">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead class="bg-slate-100 text-slate-700 uppercase font-bold">
-                            <tr>
-                                <th class="p-2.5 border-b w-28">Fecha</th>
-                                <th class="p-2.5 border-b w-20">Día</th>
-                                <th class="p-2.5 border-b">Estaciones Programadas</th>
-                                <th class="p-2.5 border-b w-64">Nota / Incidencia</th>
-                                <th class="p-2.5 border-b text-center w-28 no-print" x-show="isUnlocked">Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200">
-                            <template x-for="row in filteredOverviewRows" :key="row.dateStr">
-                                <tr class="hover:bg-slate-50 align-top" :class="row.isHoliday ? 'bg-red-50/40' : (row.isWeekend ? 'bg-amber-50/30' : '')">
-                                    <td class="p-2.5 font-mono font-bold text-slate-700" x-text="row.dateStr"></td>
-                                    <td class="p-2.5">
-                                        <span class="font-bold text-slate-800" x-text="row.dayName"></span>
-                                        <template x-if="row.isHoliday">
-                                            <span class="ml-1 text-[9px] bg-red-600 text-white px-1 rounded font-bold">Feriado</span>
-                                        </template>
-                                    </td>
-                                    <td class="p-2.5">
-                                        <template x-if="row.visits.length > 0">
-                                            <div class="flex flex-wrap gap-1.5">
-                                                <template x-for="v in row.visits" :key="v.id">
-                                                    <span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-300 text-emerald-900 px-2 py-0.5 rounded-md font-semibold text-[11px]">
-                                                        <span x-text="v.stationName"></span>
-                                                        <button @click="openSingleGoogleCalendarLink(v)" class="text-blue-700 hover:underline no-print cursor-pointer" title="Abrir en Google Calendar">GCal</button>
-                                                        <button x-show="isUnlocked" @click="deleteVisit(v)" class="text-red-700 hover:underline no-print cursor-pointer" title="Eliminar">✕</button>
-                                                    </span>
+                        <!-- Cuadrilla mensual tradicional -->
+                        <div class="grid grid-cols-7 gap-1 grid-print-calendar">
+                            <template x-for="cell in getTraditionalMonthGridCells()" :key="cell.key">
+                                <template x-if="cell.isEmpty">
+                                    <div class="min-h-[74px] rounded-md bg-slate-50/70 border border-dashed border-slate-200"></div>
+                                </template>
+                                <template x-if="!cell.isEmpty">
+                                    <div class="min-h-[74px] rounded-md p-1 border flex flex-col justify-between text-[9px] leading-tight"
+                                         :class="{
+                                             'bg-red-50/60 border-red-200': cell.isHoliday,
+                                             'bg-amber-50/50 border-amber-200': cell.isWeekend && !cell.isHoliday,
+                                             'bg-white border-slate-200': !cell.isWeekend && !cell.isHoliday,
+                                             'cursor-pointer hover:border-red-400': isUnlocked
+                                         }"
+                                         @click="if(isUnlocked) openScheduleModalFromCalendar(cell)">
+                                        <div class="flex items-center justify-between gap-0.5">
+                                            <span class="font-black text-[10px] text-slate-800" x-text="cell.dayNum"></span>
+                                            <div class="flex items-center gap-0.5">
+                                                <template x-if="cell.isHoliday">
+                                                    <span class="text-[7px] bg-red-600 text-white px-1 rounded font-bold">Fer</span>
+                                                </template>
+                                                <template x-if="cell.visits.length > 0">
+                                                    <span class="text-[7px] bg-[#00875A] text-white px-1 rounded font-bold" x-text="cell.visits.length"></span>
                                                 </template>
                                             </div>
-                                        </template>
-                                        <template x-if="row.visits.length === 0">
-                                            <span class="text-slate-400 italic">Sin visitas programadas</span>
-                                        </template>
-                                    </td>
-                                    <td class="p-2.5 text-slate-700">
-                                        <span x-text="row.comment || '—'" :class="row.comment ? 'font-medium' : 'text-slate-300'"></span>
-                                    </td>
-                                    <td class="p-2.5 text-center no-print" x-show="isUnlocked">
-                                        <button @click="openScheduleModalFromCalendar(row)" class="bg-slate-800 text-white px-2.5 py-1 rounded text-[11px] font-bold hover:bg-slate-700 cursor-pointer">
-                                            + Visita
-                                        </button>
-                                    </td>
-                                </tr>
+                                        </div>
+
+                                        <div class="space-y-0.5 my-0.5 overflow-hidden">
+                                            <template x-for="v in cell.visits" :key="v.id">
+                                                <div class="truncate bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-1 py-[1px] text-[8px] font-semibold"
+                                                     :title="v.stationName"
+                                                     x-text="v.stationName"></div>
+                                            </template>
+                                        </div>
+
+                                        <div class="truncate text-[7.5px] text-slate-500 border-t border-slate-100 pt-[1px]"
+                                             :title="cell.comment || ''"
+                                             x-text="cell.comment ? '💬 ' + cell.comment : ''"></div>
+                                    </div>
+                                </template>
                             </template>
-                            <template x-if="filteredOverviewRows.length === 0">
-                                <tr>
-                                    <td colspan="5" class="p-6 text-center text-slate-400 italic">No hay registros que coincidan con el filtro actual.</td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Cobertura por Estación en el Mes -->
-                <div class="space-y-2 pt-2">
-                    <h4 class="text-sm font-black text-slate-800 uppercase tracking-wide">Cobertura por Estación en el Mes</h4>
-                    <div class="overflow-x-auto border rounded-xl">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead class="bg-slate-100 text-slate-700 uppercase font-bold">
+                <!-- Cobertura compacta por estación -->
+                <div class="pt-2 border-t space-y-1.5">
+                    <h4 class="text-[11px] font-black uppercase text-slate-700 tracking-wide">Cobertura por Estación en el Mes</h4>
+                    <div class="overflow-x-auto border rounded-lg">
+                        <table class="w-full text-left border-collapse text-[10px]">
+                            <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
                                 <tr>
-                                    <th class="p-2.5 border-b">Estación</th>
-                                    <th class="p-2.5 border-b text-center w-24">Visitas</th>
-                                    <th class="p-2.5 border-b">Fechas Programadas</th>
+                                    <th class="p-1.5 border-b">Estación</th>
+                                    <th class="p-1.5 border-b text-center w-16">Visitas</th>
+                                    <th class="p-1.5 border-b">Días</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200">
                                 <template x-for="item in getMonthStationSummary()" :key="item.stationName">
                                     <tr class="hover:bg-slate-50">
-                                        <td class="p-2.5 font-bold text-slate-800" x-text="item.stationName"></td>
-                                        <td class="p-2.5 text-center font-black text-[#00875A]" x-text="item.count"></td>
-                                        <td class="p-2.5 font-mono text-slate-600" x-text="item.dates.join(', ')"></td>
+                                        <td class="p-1.5 font-semibold text-slate-800" x-text="item.stationName"></td>
+                                        <td class="p-1.5 text-center font-black text-[#00875A]" x-text="item.count"></td>
+                                        <td class="p-1.5 font-mono text-slate-600" x-text="item.dates.map(d => d.slice(-2)).join(', ')"></td>
                                     </tr>
                                 </template>
                                 <template x-if="getMonthStationSummary().length === 0">
                                     <tr>
-                                        <td colspan="3" class="p-4 text-center text-slate-400 italic">Aún no hay visitas programadas en este mes para <span x-text="currentTrainer"></span>.</td>
+                                        <td colspan="3" class="p-3 text-center text-slate-400 italic">Sin visitas programadas en este mes.</td>
                                     </tr>
                                 </template>
                             </tbody>
@@ -564,8 +543,6 @@
                 activeTab: 'calendar',
                 currentTrainer: 'Alexis León',
                 searchQuery: '',
-                overviewFilter: '',
-                onlyActiveDaysInOverview: false,
                 
                 isUnlocked: false,
                 showAuthModal: false,
@@ -904,17 +881,18 @@
                     }));
                 },
 
-                get filteredOverviewRows() {
-                    let q = this.overviewFilter.trim().toLowerCase();
-                    return this.getMonthOverviewRows().filter(row => {
-                        let hasActivity = row.visits.length > 0 || (row.comment && row.comment.trim() !== '');
-                        if (this.onlyActiveDaysInOverview && !hasActivity) return false;
-                        if (!q) return true;
-                        let inVisits = row.visits.some(v => v.stationName.toLowerCase().includes(q));
-                        let inComment = (row.comment || '').toLowerCase().includes(q);
-                        let inDate = row.dateStr.includes(q);
-                        return inVisits || inComment || inDate;
+                getTraditionalMonthGridCells() {
+                    let days = this.getMonthOverviewRows();
+                    if (days.length === 0) return [];
+                    let firstDayDow = new Date(days[0].dateStr + 'T00:00:00').getDay(); // 0 = Dom
+                    let cells = [];
+                    for (let i = 0; i < firstDayDow; i++) {
+                        cells.push({ key: 'pad-' + i, isEmpty: true });
+                    }
+                    days.forEach(d => {
+                        cells.push({ key: d.dateStr, isEmpty: false, ...d });
                     });
+                    return cells;
                 },
 
                 getMonthStationSummary() {
