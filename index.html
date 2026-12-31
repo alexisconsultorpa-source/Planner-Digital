@@ -259,7 +259,7 @@
                     </div>
                 </div>
 
-                <!-- Encabezado y cuadrilla clásica de 7 días (sin recorte en móvil) -->
+                <!-- Encabezado y cuadrilla clásica de 7 días -->
                 <div class="space-y-1">
                     <div class="grid grid-cols-7 gap-0.5 sm:gap-1 text-center text-[8px] sm:text-[10px] font-black uppercase text-slate-600 bg-slate-100 rounded-lg py-1.5">
                         <div>Dom</div>
@@ -273,42 +273,38 @@
 
                     <div class="grid grid-cols-7 gap-0.5 sm:gap-1 grid-print-calendar items-stretch">
                         <template x-for="cell in getTraditionalMonthGridCells()" :key="cell.key">
-                            <template x-if="cell.isEmpty">
-                                <div class="min-h-[68px] sm:min-h-[82px] rounded bg-slate-50/70 border border-dashed border-slate-200"></div>
-                            </template>
-                            <template x-if="!cell.isEmpty">
-                                <div class="min-h-[68px] sm:min-h-[82px] rounded p-0.5 sm:p-1 border flex flex-col justify-between text-[7px] sm:text-[8.5px] leading-tight break-words"
-                                     :class="{
-                                         'bg-red-50/60 border-red-200': cell.isHoliday,
-                                         'bg-amber-50/50 border-amber-200': cell.isWeekend && !cell.isHoliday,
-                                         'bg-white border-slate-200': !cell.isWeekend && !cell.isHoliday,
-                                         'cursor-pointer hover:border-red-400': isUnlocked
-                                     }"
-                                     @click="if(isUnlocked) openScheduleModalFromCalendar(cell)">
-                                    <div class="flex items-center justify-between gap-0.5 mb-0.5">
-                                        <span class="font-black text-[8.5px] sm:text-[10px] text-slate-800" x-text="cell.dayNum"></span>
-                                        <div class="flex items-center gap-0.5">
-                                            <template x-if="cell.isHoliday">
-                                                <span class="text-[6px] sm:text-[7px] bg-red-600 text-white px-0.5 sm:px-1 rounded font-bold">Fer</span>
-                                            </template>
-                                            <template x-if="cell.visits.length > 0">
-                                                <span class="text-[6px] sm:text-[7px] bg-[#00875A] text-white px-0.5 sm:px-1 rounded font-bold" x-text="cell.visits.length"></span>
+                            <div class="min-h-[68px] sm:min-h-[82px] rounded border flex flex-col justify-between text-[7px] sm:text-[8.5px] leading-tight break-words"
+                                 :class="cell.isEmpty
+                                     ? 'bg-slate-50/70 border-dashed border-slate-200'
+                                     : (cell.isHoliday
+                                         ? 'p-0.5 sm:p-1 bg-red-50/60 border-red-200 ' + (isUnlocked ? 'cursor-pointer hover:border-red-400' : '')
+                                         : (cell.isWeekend
+                                             ? 'p-0.5 sm:p-1 bg-amber-50/50 border-amber-200 ' + (isUnlocked ? 'cursor-pointer hover:border-red-400' : '')
+                                             : 'p-0.5 sm:p-1 bg-white border-slate-200 ' + (isUnlocked ? 'cursor-pointer hover:border-red-400' : '')))"
+                                 @click="if(!cell.isEmpty && isUnlocked) openScheduleModalFromCalendar(cell)">
+                                <template x-if="!cell.isEmpty">
+                                    <div class="flex flex-col justify-between h-full gap-0.5">
+                                        <div class="flex items-center justify-between gap-0.5">
+                                            <span class="font-black text-[8.5px] sm:text-[10px] text-slate-800" x-text="cell.dayNum"></span>
+                                            <div class="flex items-center gap-0.5">
+                                                <span x-show="cell.isHoliday" class="text-[6px] sm:text-[7px] bg-red-600 text-white px-0.5 sm:px-1 rounded font-bold">Fer</span>
+                                                <span x-show="cell.visits && cell.visits.length > 0" class="text-[6px] sm:text-[7px] bg-[#00875A] text-white px-0.5 sm:px-1 rounded font-bold" x-text="cell.visits ? cell.visits.length : 0"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-0.5 flex-1">
+                                            <template x-for="v in (cell.visits || [])" :key="v.id">
+                                                <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-0.5 sm:px-1 py-[1px] text-[6.5px] sm:text-[7.5px] font-semibold leading-tight"
+                                                     x-text="v.stationName"></div>
                                             </template>
                                         </div>
-                                    </div>
 
-                                    <div class="space-y-0.5 flex-1">
-                                        <template x-for="v in cell.visits" :key="v.id">
-                                            <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded px-0.5 sm:px-1 py-[1px] text-[6.5px] sm:text-[7.5px] font-semibold leading-tight"
-                                                 x-text="v.stationName"></div>
-                                        </template>
+                                        <div x-show="cell.comment"
+                                             class="text-[6px] sm:text-[7px] text-slate-500 border-t border-slate-100 pt-[1px] leading-tight"
+                                             x-text="'💬 ' + (cell.comment || '')"></div>
                                     </div>
-
-                                    <div class="text-[6px] sm:text-[7px] text-slate-500 border-t border-slate-100 pt-[1px] mt-0.5 leading-tight"
-                                         x-show="cell.comment"
-                                         x-text="'💬 ' + cell.comment"></div>
-                                </div>
-                            </template>
+                                </template>
+                            </div>
                         </template>
                     </div>
                 </div>
