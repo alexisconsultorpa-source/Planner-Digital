@@ -461,7 +461,7 @@
         </div>
     </div>
 
-    <!-- Modales de Generación Automática y Selección Múltiple -->
+    <!-- Modales de Generación Automática y Selección Múltiple + Estación Manual -->
     <div x-show="showAutoModal && isUnlocked" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print" x-cloak>
         <div class="bg-white rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
             <div class="flex justify-between items-center border-b pb-3">
@@ -499,11 +499,46 @@
         <div class="bg-white rounded-xl p-6 max-w-md w-full space-y-4 shadow-xl">
             <h3 class="text-base font-bold text-slate-800" x-text="'Programar Visitas para el ' + modalDateLabel"></h3>
             <div class="flex justify-between items-center text-xs">
-                <p class="text-slate-500">Selecciona <span class="font-bold text-red-600">hasta 3 estaciones</span>.</p>
-                <span class="font-bold text-red-600 px-2 py-0.5 bg-red-50 rounded border border-red-200" x-text="modalSelectedStationIds.length + '/3 seleccionadas'"></span>
+                <p class="text-slate-500">Selecciona o escribe <span class="font-bold text-red-600">hasta 3 estaciones</span>.</p>
+                <span class="font-bold text-red-600 px-2 py-0.5 bg-red-50 rounded border border-red-200" x-text="getTotalModalSelectionCount() + '/3 seleccionadas'"></span>
             </div>
+
+            <!-- Cuadro editable para agregar estación manual en el mismo espacio -->
+            <div class="border border-dashed border-slate-300 rounded-xl p-3 bg-slate-50 space-y-2">
+                <label class="text-[11px] font-bold text-slate-700 block">✏️ Agregar estación manual / nueva:</label>
+                <div class="flex items-center gap-2">
+                    <input type="text"
+                           x-model="manualStationDraft"
+                           @keydown.enter.prevent="addManualStationToModal()"
+                           placeholder="Ej. Estación Puerto / Nueva Ruta"
+                           class="flex-1 border rounded-lg px-2.5 py-1.5 text-xs bg-white outline-none focus:border-red-600">
+                    <button type="button"
+                            @click="addManualStationToModal()"
+                            class="puma-green text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow hover:opacity-95 cursor-pointer">
+                        + Añadir
+                    </button>
+                </div>
+                <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+                    <input type="checkbox" x-model="saveManualToDirectory" class="w-3.5 h-3.5 text-red-600 rounded">
+                    <span>Guardar también en el directorio maestro</span>
+                </label>
+
+                <template x-if="modalManualStations.length > 0">
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <template x-for="(name, idx) in modalManualStations" :key="idx">
+                            <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.5 rounded-full text-[11px] font-semibold">
+                                <span x-text="name"></span>
+                                <button type="button" @click="removeManualStationFromModal(idx)" class="text-emerald-800 font-black hover:text-red-700 cursor-pointer">✕</button>
+                            </span>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Listado de estaciones asignadas al capacitador -->
             <div class="space-y-2">
-                <div class="border rounded-xl max-h-52 overflow-y-auto p-2 space-y-1 bg-slate-50">
+                <label class="text-[11px] font-bold text-slate-700 block">Listado de estaciones:</label>
+                <div class="border rounded-xl max-h-48 overflow-y-auto p-2 space-y-1 bg-slate-50">
                     <template x-for="st in getTrainerStations()" :key="st.id">
                         <label class="flex items-center space-x-2.5 p-1.5 hover:bg-white rounded-lg cursor-pointer text-xs transition">
                             <input type="checkbox" :value="st.id" x-model="modalSelectedStationIds" @change="checkStationSelectionLimit($event)" class="w-4 h-4 text-red-600 rounded">
@@ -512,6 +547,7 @@
                     </template>
                 </div>
             </div>
+
             <div class="flex justify-end space-x-2 pt-3 border-t">
                 <button @click="showModal = false" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-xs font-bold">Cancelar</button>
                 <button @click="saveModalVisit()" class="puma-red text-white px-4 py-2 rounded-lg text-xs font-bold shadow">Guardar</button>
@@ -555,6 +591,9 @@
                 modalDateStr: '',
                 modalDateLabel: '',
                 modalSelectedStationIds: [],
+                manualStationDraft: '',
+                modalManualStations: [],
+                saveManualToDirectory: false,
 
                 availableYears: [2026, 2027],
                 selectedYear: availableYearsCheck(realYear),
@@ -974,12 +1013,36 @@
                     this.modalDateStr = dayObj.dateStr;
                     this.modalDateLabel = `${dayObj.dayName} ${dayObj.dayNum} (${this.selectedMonthLabel})`;
                     this.modalSelectedStationIds = [];
+                    this.manualStationDraft = '';
+                    this.modalManualStations = [];
+                    this.saveManualToDirectory = false;
                     this.showModal = true;
                 },
 
+                getTotalModalSelectionCount() {
+                    return this.modalSelectedStationIds.length + this.modalManualStations.length;
+                },
+
+                addManualStationToModal() {
+                    let clean = this.manualStationDraft.trim();
+                    if (!clean) return;
+                    if (this.getTotalModalSelectionCount() >= 3) {
+                        alert("Máximo 3 estaciones en total para este día.");
+                        return;
+                    }
+                    if (!this.modalManualStations.includes(clean)) {
+                        this.modalManualStations.push(clean);
+                    }
+                    this.manualStationDraft = '';
+                },
+
+                removeManualStationFromModal(index) {
+                    this.modalManualStations.splice(index, 1);
+                },
+
                 checkStationSelectionLimit(event) {
-                    if (this.modalSelectedStationIds.length > 3) {
-                        alert("Máximo 3 estaciones a la vez.");
+                    if (this.getTotalModalSelectionCount() > 3) {
+                        alert("Máximo 3 estaciones en total (listado + manuales).");
                         this.modalSelectedStationIds.pop();
                     }
                 },
@@ -1018,19 +1081,54 @@
                 },
 
                 async saveModalVisit() {
-                    if (!this.isUnlocked || this.modalSelectedStationIds.length === 0) return;
-                    let rowsToInsert = this.modalSelectedStationIds.map(stId => {
+                    if (!this.isUnlocked) return;
+                    if (this.manualStationDraft.trim() && this.getTotalModalSelectionCount() < 3) {
+                        this.modalManualStations.push(this.manualStationDraft.trim());
+                        this.manualStationDraft = '';
+                    }
+                    if (this.getTotalModalSelectionCount() === 0) return;
+
+                    let rowsToInsert = [];
+
+                    this.modalSelectedStationIds.forEach(stId => {
                         let st = this.stations.find(s => s.id == stId);
-                        return {
+                        if (st) {
+                            rowsToInsert.push({
+                                date_str: this.modalDateStr,
+                                trainer: this.currentTrainer,
+                                station_name: `${st.id}. ${st.name}`,
+                                type: 'Auditoría',
+                                status: 'Programada'
+                            });
+                        }
+                    });
+
+                    for (let manualName of this.modalManualStations) {
+                        let stationLabel = manualName;
+                        if (this.saveManualToDirectory) {
+                            let nextId = this.stations.length > 0 ? Math.max(...this.stations.map(s => s.id)) + 1 : 1;
+                            let region = this.currentTrainer === 'Gabriel Vergara' ? 'Chiriquí' : 'Panamá / Otras';
+                            let newSt = { id: nextId, name: manualName, region, trainer: this.currentTrainer };
+                            let { error } = await supabaseClient.from('stations').insert([newSt]);
+                            if (!error) {
+                                this.stations.push(newSt);
+                                this.stations.sort((a, b) => a.id - b.id);
+                                stationLabel = `${nextId}. ${manualName}`;
+                            }
+                        }
+                        rowsToInsert.push({
                             date_str: this.modalDateStr,
                             trainer: this.currentTrainer,
-                            station_name: `${st.id}. ${st.name}`,
+                            station_name: stationLabel,
                             type: 'Auditoría',
                             status: 'Programada'
-                        };
-                    });
+                        });
+                    }
+
                     await supabaseClient.from('visits').insert(rowsToInsert);
                     await this.loadVisitsFromSupabase();
+                    this.modalManualStations = [];
+                    this.manualStationDraft = '';
                     this.showModal = false;
                 },
 
